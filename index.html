@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 에이전트 헬스케어 B2C — 데이터 확보 전략 상세 보고서</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans KR', sans-serif; background:#F7F8FA; color:#1A2332; line-height:1.75; }
+  :root { --teal:#028090; --sea:#00A896; --mint:#02C39A; --coral:#F4845F; --navy:#0A2540; --dark:#1A2332; --body:#2D3748; --muted:#5A6B7A; --light:#F0F7F4; --card:#FFF; --red:#E53E3E; --border:#E2E8F0; }
+  .page { max-width:1100px; margin:0 auto; padding:40px 28px; }
+
+  /* Header */
+  .doc-header { border-bottom:3px solid var(--teal); padding-bottom:24px; margin-bottom:40px; }
+  .doc-header .badge { display:inline-block; background:var(--navy); color:#fff; font-size:11px; font-weight:600; padding:4px 14px; border-radius:20px; margin-bottom:12px; letter-spacing:1px; }
+  .doc-header h1 { font-size:28px; font-weight:900; color:var(--navy); margin-bottom:8px; }
+  .doc-header .subtitle { font-size:15px; color:var(--muted); }
+  .doc-header .meta { font-size:12px; color:var(--muted); margin-top:8px; }
+
+  /* TOC */
+  .toc { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px 28px; margin-bottom:40px; }
+  .toc h3 { font-size:16px; font-weight:700; color:var(--navy); margin-bottom:12px; }
+  .toc ol { padding-left:20px; }
+  .toc li { font-size:14px; color:var(--teal); margin-bottom:6px; cursor:pointer; }
+  .toc li a { color:var(--teal); text-decoration:none; }
+  .toc li a:hover { text-decoration:underline; }
+
+  /* Section */
+  .section { margin-bottom:48px; }
+  .section h2 { font-size:22px; font-weight:800; color:var(--navy); padding-bottom:10px; border-bottom:2px solid var(--teal); margin-bottom:20px; }
+  .section h3 { font-size:17px; font-weight:700; color:var(--dark); margin:24px 0 12px; padding-left:12px; border-left:3px solid var(--sea); }
+  .section h4 { font-size:15px; font-weight:600; color:var(--teal); margin:16px 0 8px; }
+  .section p { font-size:14px; color:var(--body); margin-bottom:12px; }
+
+  /* Data Table */
+  .data-table { width:100%; border-collapse:collapse; margin:16px 0 24px; font-size:13px; }
+  .data-table th { background:var(--navy); color:#fff; padding:10px 12px; text-align:left; font-weight:600; }
+  .data-table td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .data-table tr:nth-child(even) td { background:#FAFBFC; }
+  .data-table .cat { font-weight:600; color:var(--teal); white-space:nowrap; }
+  .data-table .example { font-size:12px; color:var(--muted); font-style:italic; }
+  .data-table .source { font-size:11px; color:var(--coral); font-weight:500; }
+
+  /* Info Box */
+  .info-box { background:var(--light); border-left:4px solid var(--teal); border-radius:0 8px 8px 0; padding:16px 20px; margin:16px 0; }
+  .info-box.warn { background:#FFF8F0; border-left-color:var(--coral); }
+  .info-box.critical { background:#FFF0ED; border-left-color:var(--red); }
+  .info-box h5 { font-size:13px; font-weight:700; margin-bottom:6px; }
+  .info-box p { font-size:13px; margin-bottom:4px; }
+
+  /* Case Study Card */
+  .case-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin:16px 0; }
+  .case-card .cc-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .case-card .cc-flag { font-size:24px; }
+  .case-card .cc-title { font-size:16px; font-weight:700; color:var(--dark); }
+  .case-card .cc-sub { font-size:12px; color:var(--muted); }
+  .case-card .cc-body { font-size:13px; color:var(--body); }
+  .case-card .cc-body strong { color:var(--teal); }
+
+  /* Timeline */
+  .timeline { position:relative; padding-left:28px; margin:16px 0 24px; }
+  .timeline::before { content:''; position:absolute; left:8px; top:4px; bottom:4px; width:2px; background:var(--border); }
+  .timeline-item { position:relative; margin-bottom:16px; }
+  .timeline-item::before { content:''; position:absolute; left:-24px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--teal); border:2px solid #fff; box-shadow:0 0 0 2px var(--teal); }
+  .timeline-item .tl-date { font-size:12px; font-weight:700; color:var(--teal); }
+  .timeline-item .tl-text { font-size:13px; color:var(--body); }
+
+  /* Source list */
+  .sources { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-top:12px; }
+  .sources h5 { font-size:12px; color:var(--muted); font-weight:600; margin-bottom:8px; text-transform:uppercase; letter-spacing:1px; }
+  .sources a { font-size:12px; color:var(--teal); display:block; margin-bottom:4px; word-break:break-all; }
+
+  /* Comparison Grid */
+  .comp-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:16px 0; }
+  .comp-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .comp-card h5 { font-size:14px; font-weight:700; margin-bottom:8px; }
+  .comp-card p { font-size:12px; }
+
+  .footer { text-align:center; padding:32px 0; margin-top:40px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; }
+
+  @media (max-width:768px) { .comp-grid { grid-template-columns:1fr; } .data-table { font-size:11px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="doc-header">
+  <div class="badge">CONFIDENTIAL — DATA STRATEGY</div>
+  <h1>AI 에이전트 헬스케어 B2C 신사업<br>데이터 확보 전략 상세 보고서</h1>
+  <div class="subtitle">데이터 해상도(Data Resolution) 관점 — 서비스별 필요 데이터, 확보 경로, 규제 현황, 해외 벤치마크</div>
+  <div class="meta">2026년 4월 기준 | 헬스케어/바이오 사업전략팀 | 팩트체크 기반 (출처 명기)</div>
+</div>
+
+<!-- ═══════════ TOC ═══════════ -->
+<div class="toc">
+  <h3>목차</h3>
+  <ol>
+    <li><a href="#sec1">서비스별 필요 데이터 총괄표 (데이터 해상도 관점)</a></li>
+    <li><a href="#sec2">데이터 카테고리 1 — 마이데이터 (공공 의료 데이터)</a></li>
+    <li><a href="#sec3">데이터 카테고리 2 — 생활습관·대화 데이터 (카톡 수집)</a></li>
+    <li><a href="#sec4">데이터 카테고리 3 — 본인인증·동의관리 데이터</a></li>
+    <li><a href="#sec5">데이터 카테고리 4 — 비대면진료·전자처방전 연동 데이터</a></li>
+    <li><a href="#sec6">대한민국 규제·정책 현황 총정리 (2026.04 기준)</a></li>
+    <li><a href="#sec7">데이터 결합·관리 아키텍처</a></li>
+    <li><a href="#sec8">해외 플레이어 벤치마크 (미국·영국·일본)</a></li>
+    <li><a href="#sec9">데이터 확보 실행 로드맵</a></li>
+    <li><a href="#sec10">출처 종합</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════ SECTION 1 ═══════════ -->
+<div class="section" id="sec1">
+  <h2>1. 서비스별 필요 데이터 총괄표</h2>
+  <p>아래 표는 각 서비스 기능이 작동하기 위해 필요한 데이터를 <b>데이터 해상도(필드 레벨)</b>로 정리한 것입니다. '없으면 서비스 불가' 수준의 필수 데이터와 '있으면 품질 향상' 수준의 권장 데이터를 구분합니다.</p>
+
+  <h3>1-1. 시니어 만성질환 약물·돌봄 에이전트</h3>
+  <table class="data-table">
+    <tr><th>서비스 기능</th><th>필수 데이터 (필드 레벨)</th><th>데이터 예시</th><th>확보 경로</th></tr>
+    <tr>
+      <td class="cat" rowspan="5">복약 스케줄 자동 생성</td>
+      <td>처방전: 약물명 (성분명/상품명)</td>
+      <td class="example">아모디핀정 5mg (성분: 암로디핀베실산염)</td>
+      <td class="source">마이데이터 → 심평원 처방조제 내역 (60T)</td>
+    </tr>
+    <tr>
+      <td>처방전: 1회 투여량, 1일 투여횟수</td>
+      <td class="example">1회 1정, 1일 1회</td>
+      <td class="source">마이데이터 → 심평원 60T 상세명세</td>
+    </tr>
+    <tr>
+      <td>처방전: 총 투약일수</td>
+      <td class="example">90일분</td>
+      <td class="source">마이데이터 → 심평원 60T</td>
+    </tr>
+    <tr>
+      <td>처방전: 복용 시점 (식전/식후/취침전)</td>
+      <td class="example">식후 30분</td>
+      <td class="source">DUR 의약품안전사용정보 / 약학정보원 API</td>
+    </tr>
+    <tr>
+      <td>약물 상호작용 정보</td>
+      <td class="example">암로디핀 + 심바스타틴 → 횡문근융해증 위험</td>
+      <td class="source">DUR(의약품안전사용서비스) / 약학정보원 DB</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="4">카톡 복약 알림</td>
+      <td>환자 식별: 이름, 생년월일, 성별</td>
+      <td class="example">김영숙, 1964.03.15, 여</td>
+      <td class="source">마이데이터 동의 시 본인확인 / 모바일 신분증</td>
+    </tr>
+    <tr>
+      <td>연락처: 카카오톡 계정 연동 정보</td>
+      <td class="example">카카오 계정 ID (전화번호 기반)</td>
+      <td class="source">카카오 로그인 API + 본인인증</td>
+    </tr>
+    <tr>
+      <td>복용 확인 로그 (타임스탬프)</td>
+      <td class="example">2026-04-02 07:12 '먹었어요' 탭</td>
+      <td class="source">자체 생성 (에이전트 인터랙션 로그)</td>
+    </tr>
+    <tr>
+      <td>알림 선호 시간대</td>
+      <td class="example">아침 7시, 점심 12시, 저녁 6시</td>
+      <td class="source">초기 설정 시 사용자 입력</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="4">부작용 감지</td>
+      <td>증상 자가보고 (자연어 대화)</td>
+      <td class="example">"어지러워요", "속이 좀 안 좋아요"</td>
+      <td class="source">카톡 대화 수집 (사용자 동의 기반)</td>
+    </tr>
+    <tr>
+      <td>약물 변경 이력 + 변경 일자</td>
+      <td class="example">2026.03.30 관절약 A→B 변경</td>
+      <td class="source">마이데이터 처방 이력 비교 (시계열)</td>
+    </tr>
+    <tr>
+      <td>해당 약물의 주요 부작용 DB</td>
+      <td class="example">B약: 어지럼증(12%), 소화불량(8%)</td>
+      <td class="source">식약처 의약품 안전정보 / DUR API</td>
+    </tr>
+    <tr>
+      <td>과거 부작용 경험 기록</td>
+      <td class="example">2025.08 A약 복용 시 두드러기 발생</td>
+      <td class="source">마이데이터(진료기록 부작용 코드) + 자가보고</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="4">재진 연계·비대면진료</td>
+      <td>진료 이력: 최종 방문일, 진료과, 의료기관</td>
+      <td class="example">2026.01.05 은평구 A내과, 내과</td>
+      <td class="source">마이데이터 → 건보공단 진료내역 (20T)</td>
+    </tr>
+    <tr>
+      <td>진단명 (ICD-10 코드)</td>
+      <td class="example">I10 (본태성 고혈압), E11 (2형 당뇨병)</td>
+      <td class="source">마이데이터 → 심평원 질병내역 (40T)</td>
+    </tr>
+    <tr>
+      <td>처방 잔여일수 (자동 계산)</td>
+      <td class="example">90일 처방 → 현재 D+78 → 잔여 12일</td>
+      <td class="source">자체 계산 (처방일 + 투약일수 기반)</td>
+    </tr>
+    <tr>
+      <td>비대면진료 자격 판정 데이터</td>
+      <td class="example">동일 의료기관 6개월 내 대면진료 이력 존재</td>
+      <td class="source">마이데이터 진료내역 + 의료법 시행규칙 기준</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="3">가족 에이전트 연동</td>
+      <td>가족관계 인증 (보호자)</td>
+      <td class="example">딸 김민지, 가족관계증명 기반 인증</td>
+      <td class="source">정부24 가족관계증명서 API / 자가 등록</td>
+    </tr>
+    <tr>
+      <td>보호자 카카오톡 계정 연동</td>
+      <td class="example">보호자 카카오 ID</td>
+      <td class="source">보호자 동의 + 카카오 로그인</td>
+    </tr>
+    <tr>
+      <td>공유 범위 설정 (환자 동의)</td>
+      <td class="example">복약률·재진일정 공유 O, 진단명 공유 X</td>
+      <td class="source">서비스 내 동의 관리 시스템</td>
+    </tr>
+  </table>
+
+  <h3>1-2. 전연령 건강 라이프스타일 코치 에이전트</h3>
+  <table class="data-table">
+    <tr><th>서비스 기능</th><th>필수 데이터 (필드 레벨)</th><th>데이터 예시</th><th>확보 경로</th></tr>
+    <tr>
+      <td class="cat" rowspan="5">검진 결과 해석·건강점수</td>
+      <td>건강검진 결과: 혈액검사 수치</td>
+      <td class="example">공복혈당 112mg/dL, HbA1c 6.1%, 총콜레스테롤 235mg/dL, LDL 155mg/dL, AST 28U/L, ALT 35U/L</td>
+      <td class="source">마이데이터 → 건보공단 건강검진 결과</td>
+    </tr>
+    <tr>
+      <td>건강검진 결과: 신체계측</td>
+      <td class="example">신장 175cm, 체중 82kg, BMI 26.8, 허리둘레 89cm, 혈압 135/88mmHg</td>
+      <td class="source">마이데이터 → 건보공단 건강검진 결과</td>
+    </tr>
+    <tr>
+      <td>건강검진 결과: 판정 및 소견</td>
+      <td class="example">당뇨 의심(R), 이상지질혈증 의심(R), 비만</td>
+      <td class="source">마이데이터 → 건보공단 검진 판정</td>
+    </tr>
+    <tr>
+      <td>검진 이력 (시계열)</td>
+      <td class="example">2024년 검진: 공복혈당 105 → 2026년: 112 (↑추이)</td>
+      <td class="source">마이데이터 → 연도별 검진 결과 비교</td>
+    </tr>
+    <tr>
+      <td>연령·성별 기반 정상 범위 참조</td>
+      <td class="example">35세 남성 공복혈당 정상: 70~99mg/dL</td>
+      <td class="source">대한진단검사의학회 기준 / 건보공단 판정기준</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="4">AI 식단 분석</td>
+      <td>식사 사진 (이미지)</td>
+      <td class="example">점심 식판 사진 → AI: 닭가슴살, 현미밥, 김치, 된장국</td>
+      <td class="source">카카오톡 이미지 전송 (사용자 자발적)</td>
+    </tr>
+    <tr>
+      <td>음식 DB: 칼로리·영양소 정보</td>
+      <td class="example">닭가슴살 100g: 165kcal, 단백질 31g, 지방 3.6g</td>
+      <td class="source">식약처 식품영양성분 DB (공공데이터) / 농진청 DB</td>
+    </tr>
+    <tr>
+      <td>일일 섭취 목표 (개인화)</td>
+      <td class="example">BMI 26.8 감량 목표 → 일일 1,800kcal, 단백질 80g</td>
+      <td class="source">검진 데이터 + 목표 설정 기반 자동 산출</td>
+    </tr>
+    <tr>
+      <td>식사 시간 로그</td>
+      <td class="example">아침 08:20, 점심 12:35, 저녁 19:00</td>
+      <td class="source">카톡 사진 전송 타임스탬프</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="3">운동·활동 코칭</td>
+      <td>운동 기록 (종류, 시간, 강도)</td>
+      <td class="example">러닝 30분, 중강도 / 걸음수 4,800보</td>
+      <td class="source">카톡 대화형 자가입력 / 삼성헬스·애플건강 연동(선택)</td>
+    </tr>
+    <tr>
+      <td>활동 목표 설정</td>
+      <td class="example">주 3회 30분 이상 유산소, 일일 6,000보</td>
+      <td class="source">초기 설정 시 사용자 입력 + AI 추천</td>
+    </tr>
+    <tr>
+      <td>운동 이력 (시계열)</td>
+      <td class="example">이번 주 평균 4,200보 (지난주 3,800보 대비 ↑)</td>
+      <td class="source">자체 축적 데이터</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="3">수면·스트레스 코칭</td>
+      <td>수면 시간 자가보고</td>
+      <td class="example">취침 00:30, 기상 07:00, 체감 질 '보통'</td>
+      <td class="source">카톡 아침 체크인 대화</td>
+    </tr>
+    <tr>
+      <td>스트레스·컨디션 자가평가</td>
+      <td class="example">오늘 스트레스 7/10, 피로도 6/10</td>
+      <td class="source">카톡 대화형 스케일 입력</td>
+    </tr>
+    <tr>
+      <td>음주·카페인 섭취 기록</td>
+      <td class="example">어제 맥주 2잔, 오늘 커피 3잔</td>
+      <td class="source">카톡 대화형 자가입력</td>
+    </tr>
+    <tr>
+      <td class="cat" rowspan="3">그룹 페르소나 매칭</td>
+      <td>인구통계: 연령대, 성별, 직업군</td>
+      <td class="example">30대, 남성, IT직군</td>
+      <td class="source">초기 프로필 설정</td>
+    </tr>
+    <tr>
+      <td>건강 목표 카테고리</td>
+      <td class="example">체중감량, 혈당관리, 운동습관화</td>
+      <td class="source">초기 설정 + 검진 결과 기반 자동 추천</td>
+    </tr>
+    <tr>
+      <td>행동 패턴 클러스터링 데이터</td>
+      <td class="example">식단 기록률 70%, 평균 걸음수 4,500, 수면 6.5h</td>
+      <td class="source">자체 축적 행동 데이터 비식별 클러스터링</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ═══════════ SECTION 2 ═══════════ -->
+<div class="section" id="sec2">
+  <h2>2. 데이터 카테고리 1 — 마이데이터 (공공 의료 데이터)</h2>
+
+  <h3>2-1. 법적 근거 및 전송 체계</h3>
+  <p><b>개인정보보호법 제35조의2 (개인정보 전송요구권)</b>: 2023년 3월 개정, 의료·통신 분야 우선 시행(2025~). 정보주체는 자신의 개인정보를 본인 또는 제3자에게 전송하도록 요구할 수 있습니다. 단, 개인정보처리자가 수집한 개인정보를 기초로 <b>분석·가공하여 별도로 생성한 정보</b>는 전송요구권 대상에서 제외됩니다.</p>
+
+  <div class="info-box">
+    <h5>핵심 포인트: 전송 대상 vs 비대상</h5>
+    <p><b>전송 가능:</b> 진료내역, 처방정보, 건강검진 결과, 예방접종 이력, 보험가입 내역 등 원본 수집 데이터</p>
+    <p><b>전송 불가:</b> 의료기관이 자체 분석·가공한 소견서, AI 판독 결과, 가공된 리스크 점수 등</p>
+  </div>
+
+  <h3>2-2. 건강정보고속도로 (마이헬스웨이) FHIR API 데이터 항목</h3>
+  <p>건강정보고속도로(myhealthway.go.kr)는 의료기관과 서비스 간 건강데이터를 <b>국가표준 HL7 FHIR R4</b>로 안전하게 중계·연결하는 허브입니다. 한국보건의료정보원이 운영합니다.</p>
+
+  <table class="data-table">
+    <tr><th>데이터 영역</th><th>FHIR 리소스</th><th>구체적 필드</th><th>해상도 레벨</th></tr>
+    <tr>
+      <td class="cat">진료기록</td>
+      <td>Encounter, Condition</td>
+      <td>방문일시, 진료과, 의료기관명, 진단명(KCD-8/ICD-10 코드), 진단유형(주/부), 진료유형(외래/입원)</td>
+      <td>건별 (방문 1회 단위)</td>
+    </tr>
+    <tr>
+      <td class="cat">약물처방</td>
+      <td>MedicationRequest</td>
+      <td>약품코드(EDI코드/ATC코드), 약품명(성분명+상품명), 용량, 투여경로, 1회량, 1일횟수, 총투약일수, 처방일</td>
+      <td>처방전 1건 → 약품별 상세</td>
+    </tr>
+    <tr>
+      <td class="cat">검사결과</td>
+      <td>Observation, DiagnosticReport</td>
+      <td>검사항목코드(LOINC), 검사명, 결과값, 단위, 참고범위, 검사일, 판정</td>
+      <td>검사항목별 개별 결과값</td>
+    </tr>
+    <tr>
+      <td class="cat">알레르기/부작용</td>
+      <td>AllergyIntolerance</td>
+      <td>원인물질(약물/식품), 반응유형, 심각도, 확인일</td>
+      <td>건별</td>
+    </tr>
+    <tr>
+      <td class="cat">예방접종</td>
+      <td>Immunization</td>
+      <td>백신명, 접종일, 접종차수, 접종기관</td>
+      <td>접종 1회 단위</td>
+    </tr>
+    <tr>
+      <td class="cat">건강검진</td>
+      <td>Observation (bundle)</td>
+      <td>신장, 체중, 허리둘레, 혈압(수축/이완), 시력, 청력, 혈액검사(공복혈당/HbA1c/총콜레스테롤/HDL/LDL/중성지방/AST/ALT/γ-GTP/크레아티닌/혈색소 등), 소변검사, 흉부X선, 판정결과</td>
+      <td>검사 항목별 수치 + 종합 판정</td>
+    </tr>
+  </table>
+
+  <h3>2-3. 심평원(HIRA) 청구 데이터 구조</h3>
+  <p>심평원 데이터는 건강보험 청구 기반으로, 아래 5개 테이블로 구성됩니다. 마이데이터를 통해 개인에게 전송 시 이 구조의 핵심 필드가 제공됩니다.</p>
+
+  <table class="data-table">
+    <tr><th>테이블</th><th>코드</th><th>포함 데이터</th></tr>
+    <tr><td class="cat">명세서 일반내역</td><td>20T</td><td>요양기관기호, 진료과목코드, 입원/외래구분, 요양개시일, 총진료비, 본인부담금, 주상병코드, 부상병코드</td></tr>
+    <tr><td class="cat">진료내역</td><td>30T</td><td>행위(수가)코드, 분류코드, 1일투여량, 총투여일수, 단가, 금액</td></tr>
+    <tr><td class="cat">상병내역</td><td>40T</td><td>상병분류코드(ICD-10), 상병명, 주부상병 구분</td></tr>
+    <tr><td class="cat">처방조제내역</td><td>60T</td><td>약품코드(EDI), 약품명, 1회투여량, 1일투여횟수, 총투약일수, 용법코드</td></tr>
+    <tr><td class="cat">요양기관정보</td><td>—</td><td>기관유형, 소재지, 진료과목, 병상수</td></tr>
+  </table>
+
+  <div class="sources">
+    <h5>출처</h5>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9133780/">PMC: Understanding and Utilizing Claim Data from NHIS and HIRA Database for Research (2022)</a>
+    <a href="https://jkms.org/DOIx.php?id=10.3346/jkms.2025.40.e111">JKMS: Leveraging NHIS Data for Public Health Research (2025)</a>
+    <a href="https://www.myhealthway.go.kr/portal/index?page=Individual/Portal/MediMyData/MydataApi">건강정보고속도로 — 의료 마이데이터 API</a>
+    <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148940518">정책브리핑: 데이터 주권 시대 개막 — 의료·통신 마이데이터 시행</a>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 3 ═══════════ -->
+<div class="section" id="sec3">
+  <h2>3. 데이터 카테고리 2 — 생활습관·대화 데이터</h2>
+
+  <h3>3-1. 카카오톡 대화 기반 수집 데이터 상세</h3>
+  <p>마이데이터로 얻을 수 없는 <b>일상 생활 행동 데이터</b>를 카카오톡 에이전트 대화를 통해 자연어로 수집합니다. 이 데이터는 에이전트 서비스 품질의 핵심 차별화 요소입니다.</p>
+
+  <table class="data-table">
+    <tr><th>수집 카테고리</th><th>구체적 데이터 필드</th><th>수집 방법</th><th>수집 빈도</th><th>개인정보 등급</th></tr>
+    <tr>
+      <td class="cat">증상·컨디션</td>
+      <td>자연어 증상 기술, 통증 위치·강도(1-10), 발생 시점, 지속 시간</td>
+      <td>에이전트 질문 → 유저 자연어 응답</td>
+      <td>일 1회 체크인 + 수시</td>
+      <td style="color:var(--red); font-weight:600;">민감정보</td>
+    </tr>
+    <tr>
+      <td class="cat">식단</td>
+      <td>음식 사진(이미지), 음식명, 추정 칼로리/영양소, 식사 시간, 식사 유형(가정식/외식/배달)</td>
+      <td>사진 전송 → AI 이미지 인식 + 유저 확인</td>
+      <td>식사 시 (일 2~3회)</td>
+      <td>일반정보</td>
+    </tr>
+    <tr>
+      <td class="cat">운동·활동</td>
+      <td>운동 종류, 시간(분), 체감 강도, 걸음수(자가입력)</td>
+      <td>대화형 입력 ("오늘 30분 걸었어요")</td>
+      <td>일 1회</td>
+      <td>일반정보</td>
+    </tr>
+    <tr>
+      <td class="cat">수면</td>
+      <td>취침시간, 기상시간, 체감수면질(1-5), 야간각성 여부</td>
+      <td>아침 체크인 대화</td>
+      <td>일 1회</td>
+      <td>일반정보</td>
+    </tr>
+    <tr>
+      <td class="cat">음주·흡연·카페인</td>
+      <td>음주량(잔), 주종, 흡연여부/개비수, 커피 잔수</td>
+      <td>저녁/야간 체크인 대화</td>
+      <td>일 1회</td>
+      <td>일반정보</td>
+    </tr>
+    <tr>
+      <td class="cat">복약 확인 로그</td>
+      <td>약물별 복용 여부, 복용 시각, 미복용 사유</td>
+      <td>알림 → '먹었어요' 버튼 / 미응답 기록</td>
+      <td>알림별 (일 2~5회)</td>
+      <td style="color:var(--red); font-weight:600;">민감정보</td>
+    </tr>
+    <tr>
+      <td class="cat">정서·스트레스</td>
+      <td>스트레스 수준(1-10), 기분 상태, 주요 스트레스 요인</td>
+      <td>주간 체크인 대화</td>
+      <td>주 1~2회</td>
+      <td style="color:var(--red); font-weight:600;">민감정보</td>
+    </tr>
+  </table>
+
+  <div class="info-box warn">
+    <h5>규제 주의사항: 민감정보 처리</h5>
+    <p>증상·컨디션, 복약 기록, 정서 상태는 개인정보보호법상 <b>민감정보(건강정보)</b>에 해당합니다. 수집 시 <b>별도의 명시적 동의</b>를 받아야 하며, 암호화 저장·전송이 필수입니다. 증상 데이터를 AI 분석에 활용 시 '의료행위'로 해석될 소지가 있어, <b>정보 제공 목적(참고용)</b>임을 명확히 고지해야 합니다.</p>
+  </div>
+
+  <h3>3-2. 식품영양 DB 확보 경로</h3>
+  <table class="data-table">
+    <tr><th>DB명</th><th>제공기관</th><th>규모</th><th>활용</th></tr>
+    <tr><td class="cat">식품영양성분 DB</td><td>식품의약품안전처</td><td>약 60,000건 식품</td><td>칼로리, 단백질, 지방, 탄수화물, 나트륨 등 18개 영양소</td></tr>
+    <tr><td class="cat">농식품 영양성분 DB</td><td>농촌진흥청</td><td>약 3,500건 농산물</td><td>한국 고유 식재료 영양정보</td></tr>
+    <tr><td class="cat">외식영양성분 DB</td><td>식약처 + 한국영양학회</td><td>프랜차이즈 메뉴 포함</td><td>외식 메뉴 칼로리·영양소</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════ SECTION 4 ═══════════ -->
+<div class="section" id="sec4">
+  <h2>4. 데이터 카테고리 3 — 본인인증·동의관리 데이터</h2>
+
+  <h3>4-1. 의료기관 방문 시 본인확인 제도 현황</h3>
+  <p>2024년 5월 20일부터 <b>요양기관 본인확인 강화 제도</b>가 시행되어, 병·의원 방문 시 신분증 제시가 의무화되었습니다. 주민등록증, 운전면허증, 여권 외에 <b>모바일 신분증</b>(모바일 주민등록증, 모바일 운전면허증, 모바일 건강보험증)도 인정됩니다.</p>
+
+  <h3>4-2. 모바일 신분증 현황 (2026.04 기준)</h3>
+  <table class="data-table">
+    <tr><th>구분</th><th>관할</th><th>현황</th><th>의료 활용</th></tr>
+    <tr>
+      <td class="cat">모바일 주민등록증</td>
+      <td>행정안전부</td>
+      <td>2025.01 전면 시행, 모바일 신분증 앱 통합 운영</td>
+      <td>병원 본인확인, 마이데이터 동의 시 본인인증</td>
+    </tr>
+    <tr>
+      <td class="cat">모바일 운전면허증</td>
+      <td>경찰청</td>
+      <td>2025.01 통합 앱으로 전환</td>
+      <td>병원 본인확인 (주민등록증과 동일 효력)</td>
+    </tr>
+    <tr>
+      <td class="cat">모바일 건강보험증</td>
+      <td>국민건강보험공단</td>
+      <td>'The건강보험' 앱 내 발급 가능</td>
+      <td>건보 자격확인 + 본인인증</td>
+    </tr>
+    <tr>
+      <td class="cat">민간 플랫폼 연동</td>
+      <td>카카오·네이버·PASS</td>
+      <td>2025.06~ 민간 플랫폼 연동 개방</td>
+      <td>카카오 인증서 기반 마이데이터 동의 가능</td>
+    </tr>
+  </table>
+
+  <div class="info-box">
+    <h5>에이전트 서비스 활용 시나리오</h5>
+    <p>카카오톡 에이전트 최초 가입 시: ① 카카오 인증서로 본인확인 → ② 마이데이터 전송요구 동의 → ③ 건강정보고속도로 API 연동 → ④ 데이터 수신 → ⑤ 서비스 시작. 이 전 과정이 카카오톡 내에서 완결 가능합니다.</p>
+  </div>
+
+  <h3>4-3. 동의 관리에 필요한 데이터</h3>
+  <table class="data-table">
+    <tr><th>동의 항목</th><th>법적 근거</th><th>필요 기록</th></tr>
+    <tr><td class="cat">마이데이터 전송 동의</td><td>개인정보보호법 제35조의2</td><td>동의일시, 전송요구 기관, 전송 항목 범위, 동의 유효기간, 철회 이력</td></tr>
+    <tr><td class="cat">민감정보 수집 동의</td><td>개인정보보호법 제23조</td><td>건강정보(증상, 복약, 진단명) 수집·이용 별도 동의서, 동의일시</td></tr>
+    <tr><td class="cat">제3자 제공 동의 (가족)</td><td>개인정보보호법 제17조</td><td>제공받는 자(가족), 제공 항목, 보유기간, 동의일시, 철회 가능</td></tr>
+    <tr><td class="cat">비대면진료 동의</td><td>의료법 개정안 (2026.12.24 시행)</td><td>비대면진료 동의, 개인정보 처리 동의, 녹음/녹화 동의(선택)</td></tr>
+    <tr><td class="cat">마케팅·선택적 동의</td><td>개인정보보호법 제22조</td><td>건강 콘텐츠·제품 추천 동의, 비식별 데이터 분석 동의</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════ SECTION 5 ═══════════ -->
+<div class="section" id="sec5">
+  <h2>5. 데이터 카테고리 4 — 비대면진료·전자처방전 연동</h2>
+
+  <h3>5-1. 의료법 개정안 핵심 규정 (2026.12.24 시행)</h3>
+  <table class="data-table">
+    <tr><th>규정</th><th>상세 내용</th><th>데이터 임팩트</th></tr>
+    <tr>
+      <td class="cat">재진 비대면진료</td>
+      <td>해당 의료기관에서 일정 기간 내 동일 증상으로 대면진료 이력이 있는 환자</td>
+      <td>마이데이터 진료이력으로 자격 자동 판정 가능</td>
+    </tr>
+    <tr>
+      <td class="cat">초진 비대면진료</td>
+      <td>환자 거주지역 = 의료기관 소재지역에 한정, 처방 의약품·일수 제한</td>
+      <td>주소 데이터 + 의료기관 소재지 매칭 필요</td>
+    </tr>
+    <tr>
+      <td class="cat">처방 제한</td>
+      <td>1회 최대 90일, 마약류·오남용 우려 의약품·사후피임약·비만치료제 불가</td>
+      <td>처방약 코드 기반 자동 필터링 필요</td>
+    </tr>
+    <tr>
+      <td class="cat">전자처방전 전달시스템</td>
+      <td>건보공단이 공적 전자처방전 전달 시스템 구축 (2027년 개통 목표)</td>
+      <td>처방전 실시간 수신 → 복약 스케줄 즉시 업데이트 가능</td>
+    </tr>
+    <tr>
+      <td class="cat">약 배송</td>
+      <td>섬·벽지 거주자, 장기요양 수급자, 등록장애인, 감염병 확진자, 희귀질환자 등 제한적 허용</td>
+      <td>대상자 자격 데이터(장애등록, 요양등급 등) 연동 필요</td>
+    </tr>
+    <tr>
+      <td class="cat">전담기관 금지</td>
+      <td>비대면진료만 전문으로 하는 기관 불허, 의원급 중심</td>
+      <td>제휴 의료기관 DB 구축 시 대면+비대면 겸영 기관만 포함</td>
+    </tr>
+  </table>
+
+  <div class="info-box critical">
+    <h5>사업상 중요 리스크: 약 배송 제한</h5>
+    <p>비대면진료 후 약 배송은 <b>전체 국민이 아닌 취약계층에만 제한적 허용</b>됩니다. 일반 유저는 비대면진료 후에도 <b>약국 방문</b>이 필요합니다. 따라서 에이전트의 가치는 '진료 예약·접수 편의'에 집중해야 하며, '약 배달까지 원스톱'은 현행법상 일반 유저에게는 불가합니다. 단, 시범사업 기간 중 운영 방식이 단계적으로 확대될 가능성은 있습니다.</p>
+  </div>
+
+  <div class="sources">
+    <h5>출처</h5>
+    <a href="https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&act=view&list_no=1488108">보건복지부: 비대면진료 제도화, 의료법 개정안 15년 만에 국회 본회의 통과 (2025.12.02)</a>
+    <a href="https://doctornow.co.kr/content/magazine/aee93cc5a97f4697af29b13e04853ec1">닥터나우: 의료법 개정안 총정리 (2025.12)</a>
+    <a href="https://www.nepla.ai/wiki/%EB%B3%B5%EC%A7%80%EC%99%80-%EA%B1%B4%EA%B0%95/%EB%B3%B4%EA%B1%B4-%EC%9D%98%EB%A3%8C/%EC%9D%98%EB%A3%8C%EB%B2%95-%EA%B0%9C%EC%A0%95-%EB%B9%84%EB%8C%80%EB%A9%B4%EC%A7%84%EB%A3%8C-%EC%A0%84%EC%9E%90%EC%B2%98%EB%B0%A9%EC%A0%84-%EC%9D%98%EC%95%BD%ED%92%88%EC%95%88%EC%A0%84%EC%82%AC%EC%9A%A9%EC%A0%95%EB%B3%B4%EC%8B%9C%EC%8A%A4%ED%85%9C-2026-12-24-%EC%8B%9C%ED%96%89-54gnvyp4ln1p">NEPLA: 의료법 개정 비대면진료·전자처방전 (2026.12.24 시행)</a>
+    <a href="https://www.dailypharm.com/user/news/334199">데일리팜: 비대면진료 의료법, 정부 공포 초읽기…내년 12월 시행</a>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 6 ═══════════ -->
+<div class="section" id="sec6">
+  <h2>6. 대한민국 규제·정책 현황 총정리 (2026.04 기준)</h2>
+
+  <table class="data-table">
+    <tr><th>법률/정책</th><th>관할</th><th>시행 상태</th><th>핵심 내용</th><th>에이전트 사업 영향</th></tr>
+    <tr>
+      <td class="cat">개인정보보호법 (PIPA) 개정</td>
+      <td>개인정보보호위원회</td>
+      <td>시행 중 (2023.03 개정)</td>
+      <td>제35조의2 전송요구권 신설, 가명정보 처리 특례</td>
+      <td>마이데이터 수신 법적 근거 확보</td>
+    </tr>
+    <tr>
+      <td class="cat">의료 마이데이터</td>
+      <td>개인정보위 + 복지부</td>
+      <td>시행 중 (2025.03~)</td>
+      <td>의료·건강정보 전송 개시, 건강정보고속도로 운영</td>
+      <td>진료·처방·검진 데이터 API 수신 가능</td>
+    </tr>
+    <tr>
+      <td class="cat">의료법 개정안 (비대면진료)</td>
+      <td>보건복지부</td>
+      <td>2026.12.24 시행 예정</td>
+      <td>재진 중심 비대면진료 법제화, 전자처방전 도입</td>
+      <td>비대면진료 연계 서비스 합법적 운영 가능</td>
+    </tr>
+    <tr>
+      <td class="cat">보건의료데이터 활용 가이드라인</td>
+      <td>복지부 + 개인정보위</td>
+      <td>시행 중 (2024.12 개정)</td>
+      <td>가명정보 활용 기준, 의료영상 가명처리 기준</td>
+      <td>비식별 데이터 분석·연구 활용 기준 명확화</td>
+    </tr>
+    <tr>
+      <td class="cat">AI 기본법</td>
+      <td>과기정통부</td>
+      <td>시행 중 (2025.01~)</td>
+      <td>AI 윤리 원칙, 고위험 AI 분류, 투명성 의무</td>
+      <td>건강 AI 에이전트 → 고위험 AI 분류 가능성, 설명 의무</td>
+    </tr>
+    <tr>
+      <td class="cat">요양기관 본인확인 강화</td>
+      <td>복지부</td>
+      <td>시행 중 (2024.05~)</td>
+      <td>의료기관 방문 시 신분증 의무 제시</td>
+      <td>모바일 신분증 활용 기반 마련</td>
+    </tr>
+    <tr>
+      <td class="cat">전자처방전 전달시스템</td>
+      <td>건보공단</td>
+      <td>구축 중 (2027 개통 목표)</td>
+      <td>공적 전자처방전 전달 인프라</td>
+      <td>처방 데이터 실시간 수신 가능 (2027~)</td>
+    </tr>
+  </table>
+
+  <div class="sources">
+    <h5>출처</h5>
+    <a href="https://iclg.com/practice-areas/digital-health-laws-and-regulations/korea">ICLG: Digital Health Laws and Regulations — Korea 2025-2026</a>
+    <a href="https://practiceguides.chambers.com/practice-guides/digital-healthcare-2025/south-korea">Chambers: Digital Healthcare 2025 — South Korea</a>
+    <a href="https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=D010030000&nttId=9901">개인정보보호위원회: 보건의료데이터 활용 가이드라인 (2024.12)</a>
+    <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=233981">KDI: 보건의료데이터 활용 가이드라인 개정 안내</a>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 7 ═══════════ -->
+<div class="section" id="sec7">
+  <h2>7. 데이터 결합·관리 아키텍처</h2>
+
+  <h3>7-1. 데이터 결합 Key</h3>
+  <p>서로 다른 출처의 데이터를 하나의 유저 프로파일로 결합하기 위해 아래 식별자 체계가 필요합니다.</p>
+
+  <table class="data-table">
+    <tr><th>식별자</th><th>출처</th><th>결합 대상</th><th>보안 요건</th></tr>
+    <tr><td class="cat">CI (Connecting Information)</td><td>본인인증 기관 (카카오인증서, PASS 등)</td><td>마이데이터 ↔ 서비스 내 프로필</td><td>단방향 해시, 암호화 저장</td></tr>
+    <tr><td class="cat">건강보험 자격번호</td><td>건보공단</td><td>마이데이터 건보 데이터</td><td>마이데이터 동의 후 자동 연계</td></tr>
+    <tr><td class="cat">카카오 계정 ID</td><td>카카오 로그인 API</td><td>카톡 대화 데이터 ↔ 유저 프로필</td><td>OAuth2.0 토큰 기반</td></tr>
+    <tr><td class="cat">내부 User UUID</td><td>자체 생성</td><td>모든 내부 데이터 통합 Key</td><td>실명 정보와 분리 저장 (가명처리)</td></tr>
+  </table>
+
+  <div class="info-box">
+    <h5>데이터 보관·파기 기준</h5>
+    <p><b>마이데이터:</b> 전송받은 데이터의 보유 기간은 이용자 동의 범위 내 (일반적 1~3년, 동의 철회 시 즉시 파기)</p>
+    <p><b>대화 데이터:</b> 증상·복약 등 민감정보는 목적 달성 후 지체 없이 파기 (단, 서비스 제공 목적 기간 내 보유 가능)</p>
+    <p><b>비식별 분석 데이터:</b> 가명처리 후 보건의료데이터 활용 가이드라인 준수 시 연구·통계 목적 활용 가능</p>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 8 ═══════════ -->
+<div class="section" id="sec8">
+  <h2>8. 해외 플레이어 벤치마크</h2>
+
+  <!-- US: Medisafe -->
+  <div class="case-card">
+    <div class="cc-header">
+      <div class="cc-flag">🇺🇸</div>
+      <div>
+        <div class="cc-title">Medisafe (미국) — 복약 관리 에이전트의 글로벌 선두</div>
+        <div class="cc-sub">설립 2012 | 900만+ 유저 | 약 복용 순응도 10-20% 개선 실증</div>
+      </div>
+    </div>
+    <div class="cc-body">
+      <h4>데이터 수급 전략</h4>
+      <p><strong>EHR 연동:</strong> HL7 FHIR 표준 기반으로 Epic(캐나다), Salesforce CRM과 직접 통합. 환자 등록, 동의 관리, 양방향 데이터 공유를 지원합니다.</p>
+      <p><strong>제약사 파트너십:</strong> AmerisourceBergen 산하 Lash Group과 전략적 제휴(2020)를 맺어, 제약사의 환자 지원 프로그램(PSP)에 디지털 복약 관리를 추가했습니다. 제약사가 비용을 부담하고 환자에게 무료 제공하는 B2B2C 모델입니다.</p>
+      <p><strong>AI 순응도 예측:</strong> 2025년 6월 AI 기반 순응도 예측 도구 출시. 복약 패턴 데이터를 분석하여 이탈 위험 환자를 사전 감지하고 <strong>JITI(Just-In-Time Interventions)</strong> 행동과학 엔진으로 개인화된 개입을 자동 실행합니다. 예비 데이터에서 지속 참여율 15% 향상을 달성했습니다.</p>
+      <p><strong>규제 환경:</strong> HIPAA(Health Insurance Portability and Accountability Act) 준수 의무. PHI(Protected Health Information) 수집·저장·전송 시 암호화·접근통제·감사로그 필수. FDA의 DTx(Digital Therapeutics) 규제 프레임워크와는 별도로, Medisafe는 현재 '건강관리 도구(wellness tool)'로 분류되어 FDA 승인 불요.</p>
+
+      <div class="timeline">
+        <div class="timeline-item"><div class="tl-date">2012</div><div class="tl-text">이스라엘에서 설립, 미국 시장 진출</div></div>
+        <div class="timeline-item"><div class="tl-date">2014</div><div class="tl-text">HIE(Health Information Exchange) 제공업체와 파트너십 → EHR 연동 시작</div></div>
+        <div class="timeline-item"><div class="tl-date">2020</div><div class="tl-text">Medisafe Platform 출시 → B2B(제약사 PSP) + B2C 투트랙 전환</div></div>
+        <div class="timeline-item"><div class="tl-date">2020</div><div class="tl-text">AmerisourceBergen Lash Group 전략 제휴</div></div>
+        <div class="timeline-item"><div class="tl-date">2025.06</div><div class="tl-text">AI 순응도 예측 도구 출시, JITI 엔진 고도화</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- US: Noom -->
+  <div class="case-card">
+    <div class="cc-header">
+      <div class="cc-flag">🇺🇸</div>
+      <div>
+        <div class="cc-title">Noom (미국) — AI 행동변화 기반 건강관리 코치</div>
+        <div class="cc-sub">설립 2008 (한국계 창업자) | 유료 구독자 수백만 명 | 체중 감량 + 만성질환 관리</div>
+      </div>
+    </div>
+    <div class="cc-body">
+      <h4>데이터 수급 전략</h4>
+      <p><strong>자체 수집 중심:</strong> 식단 사진 AI 인식(FoodNerd 기술), 체중 기록, 운동 로그, 심리 설문을 앱 내에서 직접 수집합니다. EHR 연동보다는 <b>사용자 자가입력 + AI 자동인식</b> 모델에 집중합니다.</p>
+      <p><strong>Payer/Employer 제휴:</strong> Eversana와 제휴하여 제약사 환자 서비스 프로그램에 Noom 행동변화 앱을 통합(2021). 건강보험사(Cigna, Aetna 등)와 B2B 계약으로 보험 가입자에게 무료 Noom 제공.</p>
+      <p><strong>GLP-1 약물 연계:</strong> 2024년 비만 치료제(GLP-1) 처방과 연계한 체중관리 프로그램 출시. 원격진료 파트너(비대면 처방 플랫폼)와 연동하여 약물+행동변화 통합 케어를 제공합니다.</p>
+      <p><strong>규제:</strong> Noom은 FDA 승인 DTx가 아닌 '건강 코칭 앱'으로 분류. HIPAA는 보험사 제휴 시에만 적용(BAA 체결).</p>
+    </div>
+  </div>
+
+  <!-- UK: NHS -->
+  <div class="case-card">
+    <div class="cc-header">
+      <div class="cc-flag">🇬🇧</div>
+      <div>
+        <div class="cc-title">영국 NHS — 공공 의료 AI 에이전트 생태계</div>
+        <div class="cc-sub">전 국민 단일보험, Trusted Research Environments(TRE) 기반 데이터 활용</div>
+      </div>
+    </div>
+    <div class="cc-body">
+      <h4>데이터 수급 구조</h4>
+      <p><strong>NHS Spine:</strong> 영국 전체 GP(일반의) + 병원의 환자 데이터를 중앙에서 연결하는 국가 의료정보 백본. Summary Care Record(SCR)에 약물, 알레르기, 부작용 정보가 포함됩니다.</p>
+      <p><strong>NHS App:</strong> 국민이 자신의 GP 기록, 검사 결과, 약물 정보, 예방접종 이력을 조회하고, 처방 반복 요청, 진료 예약을 수행할 수 있는 공식 앱. 한국의 마이데이터와 유사한 기능.</p>
+      <p><strong>MHRA 규제 프레임워크:</strong> 2026년 MHRA가 '의료 AI 규제 프레임워크'를 새로 발표할 예정(National Commission 권고 기반). 2025~2028년 AI 인프라 투자 로드맵에 따라 AI 진단 도구와 AI 행정 도구(AI 스크라이브 등)를 NHS 전역에 배포 계획.</p>
+      <p><strong>AI 에이전트 활용:</strong> GE Healthcare 등이 NHS와 협력하여 에이전틱 AI 시스템을 도입 중. HL7 FHIR, HIPAA(미국 기준), GDPR 표준을 모두 준수하는 모듈형 에이전트 아키텍처를 적용합니다.</p>
+
+      <div class="timeline">
+        <div class="timeline-item"><div class="tl-date">2019</div><div class="tl-text">NHS App 전국 배포 → 환자 데이터 접근권 확대</div></div>
+        <div class="timeline-item"><div class="tl-date">2023</div><div class="tl-text">AI & Digital Regulations Service (AIDRS) 출범 — NICE, CQC, MHRA, HRA 공동</div></div>
+        <div class="timeline-item"><div class="tl-date">2025-2028</div><div class="tl-text">NHS AI 전략 로드맵 — AI 진단·행정 도구 전국 배포</div></div>
+        <div class="timeline-item"><div class="tl-date">2026</div><div class="tl-text">MHRA 의료 AI 규제 프레임워크 발표 예정</div></div>
+        <div class="timeline-item"><div class="tl-date">2027</div><div class="tl-text">AI 진단 도구 검증 완료 + NHS 전역 AI 스크라이브 배포</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Japan -->
+  <div class="case-card">
+    <div class="cc-header">
+      <div class="cc-flag">🇯🇵</div>
+      <div>
+        <div class="cc-title">일본 — PHR(Personal Health Record) 국가 전략</div>
+        <div class="cc-sub">마이나넘버 기반 의료 데이터 통합, 2025 오사카 엑스포 시범 서비스</div>
+      </div>
+    </div>
+    <div class="cc-body">
+      <h4>데이터 수급 구조</h4>
+      <p><strong>마이나포털(マイナポータル):</strong> 마이나넘버 카드 기반으로 진료·투약·건강검진·예방접종·모자건강 정보를 중앙에서 조회 가능. 한국의 건강정보고속도로와 유사한 구조입니다.</p>
+      <p><strong>데이터 보유 기한:</strong> 진료 데이터는 일반적으로 <b>5년 후 삭제</b>. 의료기관별로 열람 범위를 제한 가능(예: 정신과 기록을 피부과에 비공유).</p>
+      <p><strong>PHR 가이드라인:</strong> 후생노동성·총무성·경산성이 2021년 4월 공동 발표한 'PHR 서비스 사업자의 건강정보 취급 가이드라인'이 2025년 4월 업데이트. 민간 PHR 사업자의 보안·동의관리 기준을 규정합니다.</p>
+      <p><strong>Medical DX 추진 로드맵:</strong> 일본 정부는 의료 DX 추진 로드맵에 따라 PHR 보급과 데이터 표준화를 추진 중이며, 민간 PHR 사업자·학계와 협력하여 생애 건강 데이터 표준화를 진행합니다.</p>
+
+      <div class="timeline">
+        <div class="timeline-item"><div class="tl-date">2021.04</div><div class="tl-text">PHR 가이드라인 최초 발표 (3개 부처 공동)</div></div>
+        <div class="timeline-item"><div class="tl-date">2022</div><div class="tl-text">의료 DX 추진 로드맵 수립</div></div>
+        <div class="timeline-item"><div class="tl-date">2024</div><div class="tl-text">생애 건강 데이터 표준화 프로젝트, 오사카 엑스포 시범 서비스 준비</div></div>
+        <div class="timeline-item"><div class="tl-date">2025.04</div><div class="tl-text">PHR 가이드라인 업데이트, 오사카 엑스포 PHR 시범 서비스</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>8-5. 해외 비교 시사점 종합</h3>
+  <div class="comp-grid">
+    <div class="comp-card">
+      <h5 style="color:var(--teal);">미국 시사점</h5>
+      <p>EHR 연동(FHIR) + 제약사 B2B2C 모델이 수익화의 핵심. HIPAA 준수가 진입장벽이자 신뢰 자산. Medisafe의 JITI(행동과학 기반 개입) 엔진이 차별화 포인트.</p>
+    </div>
+    <div class="comp-card">
+      <h5 style="color:var(--coral);">영국 시사점</h5>
+      <p>NHS 단일보험 구조 덕분에 데이터 통합이 용이. 정부 주도 AI 규제 프레임워크가 2026년 확립 → 한국보다 체계적. TRE(Trusted Research Environment) 기반 데이터 연구 활용 모델 참고 가치.</p>
+    </div>
+    <div class="comp-card">
+      <h5 style="color:#0B6E7E;">일본 시사점</h5>
+      <p>마이나넘버 = 한국 마이넘버에 해당. PHR 가이드라인의 '의료기관별 열람 범위 제한' 기능은 한국 에이전트 서비스에도 적용 필요. 5년 자동 삭제 규정은 데이터 보관 정책 설계 시 참고.</p>
+    </div>
+  </div>
+
+  <div class="sources">
+    <h5>출처</h5>
+    <a href="https://www.medisafe.com/care-integration-engine/">Medisafe: Care Integration Engine</a>
+    <a href="https://medcitynews.com/2014/02/mhealth-medication-adherence-provider-partners-ehr-provider/">MedCity News: Medisafe partnership adds medication adherence tools to HIE (2014)</a>
+    <a href="https://hitconsultant.net/2020/09/11/medisafe-launch-medication-management-platform/">HIT Consultant: Medisafe Launches New Platform (2020)</a>
+    <a href="https://www.fiercehealthcare.com/health-tech/lark-health-expands-weight-management-program-include-glp-1-obesity-drug-prescriptions">Fierce Healthcare: Lark Health expands for GLP-1 drugs (2024)</a>
+    <a href="https://www.hra.nhs.uk/about-us/news-updates/one-stop-shop-artificial-intelligence-and-digital-regulations-health-and-social-care-launched/">NHS HRA: AI and Digital Regulations Service launch</a>
+    <a href="https://www.skillsforhealth.org.uk/article/ai-in-healthcare-what-you-need-to-know-in-2026/">Skills for Health: AI in Healthcare — 2026 predictions</a>
+    <a href="https://en.jpma.or.jp/opir/news/068/07.html">JPMA: Characteristics of the Global EHR/PHR Environment — Japan</a>
+    <a href="https://www.gehealthcare.co.uk/insights/article/how-agentic-ai-systems-can-solve-the-three-most-pressing-problems-in-healthcare-today">GE Healthcare: Agentic AI Systems in Healthcare</a>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 9 ═══════════ -->
+<div class="section" id="sec9">
+  <h2>9. 데이터 확보 실행 로드맵</h2>
+
+  <h3>Phase 1: 기반 구축 (2026 Q3-Q4)</h3>
+  <table class="data-table">
+    <tr><th>과제</th><th>데이터 대상</th><th>필요 조치</th><th>의존성</th></tr>
+    <tr><td class="cat">건강정보고속도로 API 연동</td><td>진료내역, 처방정보, 검진결과</td><td>한국보건의료정보원에 서비스 등록 → FHIR API 연동 개발 → 보안 심사</td><td>서비스 사업자 자격 요건 충족</td></tr>
+    <tr><td class="cat">DUR/약학정보원 DB 연동</td><td>약물 상호작용, 부작용 정보, 복용법</td><td>약학정보원 API 이용 신청 → 약물 DB 로컬 캐싱</td><td>공공데이터 포털 이용 신청</td></tr>
+    <tr><td class="cat">카카오 인증서 연동</td><td>본인인증 CI, 마이데이터 동의</td><td>카카오 비즈 파트너 계약 → 인증서 API 연동</td><td>카카오 내부 승인</td></tr>
+    <tr><td class="cat">식약처 식품영양 DB 연동</td><td>식품별 칼로리·영양소</td><td>공공데이터포털 OpenAPI 연동</td><td>없음 (공개 데이터)</td></tr>
+    <tr><td class="cat">동의관리 시스템 구축</td><td>5종 동의 항목 관리</td><td>동의 수집·보관·철회·이력 관리 시스템 자체 개발</td><td>법률 자문 (개인정보보호법 준수)</td></tr>
+  </table>
+
+  <h3>Phase 2: 서비스 확장 (2027 Q1-Q2)</h3>
+  <table class="data-table">
+    <tr><th>과제</th><th>데이터 대상</th><th>필요 조치</th><th>의존성</th></tr>
+    <tr><td class="cat">전자처방전 시스템 연동</td><td>실시간 처방 데이터</td><td>건보공단 전자처방전 전달시스템 API 연동</td><td>시스템 개통 (2027 목표)</td></tr>
+    <tr><td class="cat">비대면진료 플랫폼 제휴</td><td>진료 예약·접수·결과 데이터</td><td>닥터나우 등 비대면진료 플랫폼 API 연동 또는 자체 비대면진료 중개</td><td>의료법 시행 (2026.12.24)</td></tr>
+    <tr><td class="cat">AI 식단 인식 모델 고도화</td><td>한국 음식 이미지-영양소 매핑</td><td>한국 음식 이미지 데이터셋 구축 (자체 + 공개 데이터)</td><td>ML 엔지니어링 리소스</td></tr>
+    <tr><td class="cat">가족 에이전트 동의 체계</td><td>가족관계 인증, 공유 범위 설정</td><td>정부24 가족관계증명서 API 연동 또는 자가 등록 + 양자 동의 체계</td><td>정부24 API 접근 승인</td></tr>
+  </table>
+
+  <h3>Phase 3: 데이터 고도화 (2027 Q3~)</h3>
+  <table class="data-table">
+    <tr><th>과제</th><th>데이터 대상</th><th>필요 조치</th><th>의존성</th></tr>
+    <tr><td class="cat">행동 데이터 클러스터링</td><td>비식별 유저 행동 패턴</td><td>축적된 식단·운동·수면 데이터 기반 페르소나 클러스터 모델 구축</td><td>최소 6개월 데이터 축적</td></tr>
+    <tr><td class="cat">비식별 건강 트렌드 리포트</td><td>가명처리된 집단 건강 데이터</td><td>보건의료데이터 활용 가이드라인 준수 → IRB 심의 → 가명처리 → 분석</td><td>가이드라인 준수 체계 구축</td></tr>
+    <tr><td class="cat">임상참여 연계 데이터</td><td>개인 건강 프로필 + 임상시험 매칭</td><td>임상시험 DB(ClinicalTrials.kr) 연동 → 마이데이터 기반 자격 매칭</td><td>개인 동의 + 임상기관 제휴</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════ SECTION 10 ═══════════ -->
+<div class="section" id="sec10">
+  <h2>10. 출처 종합</h2>
+
+  <h3>한국 법률·규제</h3>
+  <div class="sources">
+    <a href="https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&act=view&list_no=1488108">보건복지부 — 비대면진료 제도화, 의료법 개정안 국회 본회의 통과 (2025.12.02)</a>
+    <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148940518">정책브리핑 — 데이터 주권 시대 개막, 의료·통신 마이데이터 시행 (2025)</a>
+    <a href="https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=D010030000&nttId=9901">개인정보보호위원회 — 보건의료데이터 활용 가이드라인 (2024.12)</a>
+    <a href="https://iclg.com/practice-areas/digital-health-laws-and-regulations/korea">ICLG — Digital Health Laws and Regulations: Korea (2025-2026)</a>
+    <a href="https://practiceguides.chambers.com/practice-guides/digital-healthcare-2025/south-korea">Chambers — Digital Healthcare 2025: South Korea</a>
+    <a href="https://doctornow.co.kr/content/magazine/aee93cc5a97f4697af29b13e04853ec1">닥터나우 — 의료법 개정안 총정리 (2025.12)</a>
+    <a href="https://www.nepla.ai/wiki/%EB%B3%B5%EC%A7%80%EC%99%80-%EA%B1%B4%EA%B0%95/%EB%B3%B4%EA%B1%B4-%EC%9D%98%EB%A3%8C/%EC%9D%98%EB%A3%8C%EB%B2%95-%EA%B0%9C%EC%A0%95-%EB%B9%84%EB%8C%80%EB%A9%B4%EC%A7%84%EB%A3%8C-%EC%A0%84%EC%9E%90%EC%B2%98%EB%B0%A9%EC%A0%84-%EC%9D%98%EC%95%BD%ED%92%88%EC%95%88%EC%A0%84%EC%82%AC%EC%9A%A9%EC%A0%95%EB%B3%B4%EC%8B%9C%EC%8A%A4%ED%85%9C-2026-12-24-%EC%8B%9C%ED%96%89-54gnvyp4ln1p">NEPLA — 의료법 개정 비대면진료·전자처방전 (2026.12.24 시행)</a>
+  </div>
+
+  <h3>한국 의료 데이터 인프라</h3>
+  <div class="sources">
+    <a href="https://www.myhealthway.go.kr/portal/">건강정보고속도로 포털 (마이헬스웨이)</a>
+    <a href="https://www.myhealthway.go.kr/portal/index?page=Individual/Portal/MediMyData/MydataApi">건강정보고속도로 — 의료 마이데이터 API</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9133780/">PMC — Understanding and Utilizing Claim Data from NHIS and HIRA Database (2022)</a>
+    <a href="https://jkms.org/DOIx.php?id=10.3346/jkms.2025.40.e111">JKMS — Leveraging NHIS Data for Public Health Research in Korea (2025)</a>
+    <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=233981">KDI — 보건의료데이터 활용 가이드라인 개정 (2024.12)</a>
+  </div>
+
+  <h3>해외 플레이어</h3>
+  <div class="sources">
+    <a href="https://www.medisafe.com/">Medisafe — 공식 웹사이트</a>
+    <a href="https://www.medisafe.com/care-integration-engine/">Medisafe — Care Integration Engine</a>
+    <a href="https://medcitynews.com/2014/02/mhealth-medication-adherence-provider-partners-ehr-provider/">MedCity News — Medisafe HIE Partnership (2014)</a>
+    <a href="https://hitconsultant.net/2020/09/11/medisafe-launch-medication-management-platform/">HIT Consultant — Medisafe Platform Launch (2020)</a>
+    <a href="https://www.fiercehealthcare.com/health-tech/lark-health-expands-weight-management-program-include-glp-1-obesity-drug-prescriptions">Fierce Healthcare — Lark Health GLP-1 Expansion (2024)</a>
+    <a href="https://www.hra.nhs.uk/about-us/news-updates/one-stop-shop-artificial-intelligence-and-digital-regulations-health-and-social-care-launched/">NHS HRA — AI & Digital Regulations Service Launch</a>
+    <a href="https://www.skillsforhealth.org.uk/article/ai-in-healthcare-what-you-need-to-know-in-2026/">Skills for Health — AI in Healthcare 2026</a>
+    <a href="https://www.gehealthcare.co.uk/insights/article/how-agentic-ai-systems-can-solve-the-three-most-pressing-problems-in-healthcare-today">GE Healthcare — Agentic AI Systems in Healthcare</a>
+    <a href="https://en.jpma.or.jp/opir/news/068/07.html">JPMA — Global EHR/PHR Environment: Japan</a>
+    <a href="https://www.insightaceanalytic.com/report/ai-in-aging-and-elderly-care-market/2696">InsightAce — AI in Aging and Elderly Care Market 2026-2035</a>
+    <a href="https://www.bcg.com/publications/2026/how-ai-agents-will-transform-health-care">BCG — How AI Agents Will Transform Health Care in 2026</a>
+  </div>
+
+  <h3>모바일 신분증</h3>
+  <div class="sources">
+    <a href="https://www.mobileid.go.kr/">행정안전부 — 모바일 신분증 공식 사이트</a>
+    <a href="https://www.mohw.go.kr/board.es?mid=a10503010100&bid=0027&act=view&list_no=1481541">보건복지부 — 병·의원 진료 시 신분증 지참 안내 (2024.05)</a>
+    <a href="https://news.sktelecom.com/204394">SK텔레콤 — 병원에서 본인 확인, 모바일 신분증으로</a>
+  </div>
+</div>
+
+<div class="footer">
+  CONFIDENTIAL · 헬스케어/바이오 사업전략팀 · 2026년 4월 기준 · 팩트체크 기반 (출처 명기)
+</div>
+
+</div>
+</body>
+</html>
